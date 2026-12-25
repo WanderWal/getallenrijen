@@ -59,7 +59,7 @@
       <div>
         <div class="vlak">
           <div id="stap-rijen"></div>
-          <fieldset class="keuze" id="soort-rijen"><legend>Wat zoek je?</legend></fieldset>
+          <p id="vraag"></p>
         </div>
         <div class="vlak antwoord" id="antwoord" aria-live="polite"></div>
         <div class="vlak"><h3>Waarom dit aantal?</h3><ol class="stappen" id="uitleg"></ol><p id="slot"></p></div>
@@ -80,8 +80,9 @@
     <h2 id="h-alle">Alle lijsten met uitleg</h2>
     <div class="vlak">
       <fieldset class="keuze smal" id="kolommen"><legend>Hoeveel kolommen heeft een rij?</legend></fieldset>
-      <fieldset class="keuze" id="soort-alle"><legend>Wat zoek je?</legend></fieldset>
+      <p>Elk paar getallen staat samen in een rij, met zo weinig mogelijk rijen.</p>
       <label class="vink"><input type="checkbox" id="alleen-perfect"> <span>Laat alleen zien wat precies uitkomt</span></label>
+      <label class="vink"><input type="checkbox" id="zonder-dubbel"> <span>Extra: toon lijsten waarin geen paar dubbel staat (dan ontbreken er soms paren)</span></label>
     </div>
     <div class="vlak" id="patroon"></div>
     <p id="alle-telling" aria-live="polite"></p>

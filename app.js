@@ -25,7 +25,7 @@
     S.letters = geheel(o.letters, 0, 2, 0);
     ['X', 'alleX', 'zX'].forEach(function (k) { S[k] = geheel(o[k], K.X_MIN, K.X_MAX, S[k]); });
     S.N = geheel(o.N, S.X + 1, K.N_MAX, 31); S.zN = geheel(o.zN, S.zX + 1, K.N_MAX, 31);
-    ['soort', 'alleSoort'].forEach(function (k) { if (o[k] === 'pak') S[k] = 'pak'; });
+    // soort en alleSoort worden niet hersteld: de app begint altijd met zo weinig mogelijk rijen.
     S.perfect = o.perfect === true;
     ['som', 'reeks'].forEach(function (k) { if (typeof o[k] === 'string') S[k] = o[k].slice(0, 200); });
     Object.keys(o.puzzels || {}).forEach(function (k) {
@@ -69,11 +69,10 @@
     opties.forEach(function (o) {
       var i = el('input', { type: 'radio', name: naam, value: o[0] });
       i.addEventListener('change', function () { S[k] = o[0]; bewaar(); na(); });
-      plek.appendChild(el('label', {}, [i, el('span', {}, o[2] ? [el('b', { tekst: o[1] }), o[2]] : [String(o[1])])]));
+      plek.appendChild(el('label', {}, [i, el('span', { tekst: o[1] })]));
     });
     return function () { plek.querySelectorAll('input').forEach(function (i) { i.checked = i.value === String(S[k]); }); };
   }
-  var SOORTEN = [['dek', 'Elk paar komt voor', 'met zo weinig mogelijk rijen'], ['pak', 'Geen paar dubbel', 'met zo veel mogelijk rijen']];
   function status(l) {
     if (l.perfect) return el('span', { 'class': 'status goed' }, [icoon('ja'), ' Precies: elk paar 1 keer']);
     if (l.bewezen) return el('span', { 'class': 'status goed' }, [icoon('ja'), l.soort === 'dek' ? ' Bewezen: minder kan niet' : ' Bewezen: meer kan niet']);
@@ -82,15 +81,17 @@
 
   // ---------- Eén lijst ----------
   var nu, rijenNu, gekozen = [], zichtbaar = 40, alleenRaak = false, vanAlle = false, scrolAlle = 0, draai = { start: 0, stap: 0 };
-  var toonTellers, toonSoort;
+  var toonTellers;
   function toonRijen() {
     nu = K.lijst(G, S.N, S.X, S.soort); rijenNu = nu.rijen(); gekozen = []; zichtbaar = 40; alleenRaak = false; draai = { start: 0, stap: 0 };
-    toonTellers(); toonSoort(); $('terug-alle').hidden = !vanAlle;
+    toonTellers(); $('terug-alle').hidden = !vanAlle;
     var totaal = K.paren(S.N), samen = rijenNu.length * K.paren(S.X), zin;
     if (nu.perfect) zin = 'Alle ' + K.getal(totaal) + ' paren staan precies 1 keer in de lijst.';
     else if (S.soort === 'dek') { var dub = 0; K.telParen(rijenNu).forEach(function (a) { if (a > 1) dub++; }); zin = 'Alle ' + K.getal(totaal) + ' paren staan in de lijst. ' + (dub === 1 ? '1 paar staat' : K.getal(dub) + ' paren staan') + ' er vaker dan 1 keer in, want precies 1 keer lukt hier niet.'; }
     else zin = K.getal(samen) + ' van de ' + K.getal(totaal) + ' paren staan in de lijst, elk 1 keer. ' + (totaal - samen === 1 ? '1 paar ontbreekt' : K.getal(totaal - samen) + ' paren ontbreken') + '.';
     vul($('antwoord'), [el('p', { 'class': 'groot' }, [K.getal(nu.aantal) + ' ', el('small', { tekst: nu.aantal === 1 ? 'rij' : 'rijen' })]), el('p', {}, [status(nu)]), el('p', { tekst: zin })]);
+    $('vraag').textContent = S.soort === 'dek' || nu.perfect ? 'Elk paar getallen moet samen in een rij staan, met zo weinig mogelijk rijen.' : 'Extra lijst: hier staat geen enkel paar dubbel. Daardoor ontbreken er paren. De vraag is nu: hoeveel rijen passen er hooguit?';
+    if (!nu.perfect) $('antwoord').appendChild(el('div', { 'class': 'knoppen' }, [knop(S.soort === 'dek' ? 'Extra: lijst zonder dubbele paren' : 'Terug naar zo weinig mogelijk rijen', function () { S.soort = S.soort === 'dek' ? 'pak' : 'dek'; bewaar(); toonRijen(); $('antwoord').querySelector('button').focus({ preventScroll: true }); })]));
     var u = K.uitleg(nu);
     vul($('uitleg'), u.stappen.map(function (s) { return el('li', {}, [s.tekst, el('span', { 'class': 'som', tekst: s.som })]); }));
     $('slot').textContent = u.slot;
@@ -168,10 +169,10 @@
   }
 
   // ---------- Alle lijsten ----------
-  var toonKolommen, toonSoortAlle;
+  var toonKolommen;
   function openLijst(N, X, soort) { scrolAlle = window.pageYOffset; vanAlle = S.tab === 'alle'; S.N = N; S.X = X; S.soort = soort; toonTab('rijen'); }
   function toonAlle() {
-    toonKolommen(); toonSoortAlle(); $('alleen-perfect').checked = S.perfect;
+    toonKolommen(); $('alleen-perfect').checked = S.perfect; $('zonder-dubbel').checked = S.alleSoort === 'pak';
     var X = S.alleX, p = K.perfecteAantallen(G, X), alle = [];
     function groep(soort, ic, tekst, r) { return r.length ? [el('div', { 'class': 'groep' }, [el('span', { 'class': 'status ' + soort }, [icoon(ic), ' ' + tekst])].concat(r.map(function (N) { var b = knop(String(N), function () { openLijst(N, X, S.alleSoort); }); b.setAttribute('aria-label', 'Bekijk 1 tot en met ' + N); return b; })))] : []; }
     vul($('patroon'), [el('h3', { tekst: 'Wanneer komt het precies uit bij ' + X + ' kolommen?' }),
@@ -266,12 +267,12 @@
   if (!K || !G) { document.querySelector('main').appendChild(el('p', { 'class': 'melding', tekst: 'De lijsten zijn niet geladen. Sluit de app en open hem opnieuw.' })); return; }
   laad(); letters(0);
   toonTellers = tellers($('stap-rijen'), 'N', 'X', toonRijen); toonTellersZelf = tellers($('stap-zelf'), 'zN', 'zX', function () { keuze = []; toonZelf(); });
-  toonSoort = keuzes($('soort-rijen'), 'soort-rijen', SOORTEN, 'soort', toonRijen); toonSoortAlle = keuzes($('soort-alle'), 'soort-alle', SOORTEN, 'alleSoort', toonAlle);
   var kol = []; for (var x = K.X_MIN; x <= K.X_MAX; x++) kol.push([x, x]); toonKolommen = keuzes($('kolommen'), 'kolommen', kol, 'alleX', toonAlle);
-  document.querySelectorAll('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { vanAlle = false; toonTab(b.getAttribute('data-tab')); }); });
+  document.querySelectorAll('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { vanAlle = false; S.soort = 'dek'; toonTab(b.getAttribute('data-tab')); }); });
   $('kleiner').addEventListener('click', function () { letters(-1); }); $('groter').addEventListener('click', function () { letters(1); });
   $('terug-alle').addEventListener('click', function () { var y = scrolAlle; vanAlle = false; toonTab('alle'); window.scrollTo(0, y); });
   $('alleen-perfect').addEventListener('change', function () { S.perfect = this.checked; bewaar(); toonAlle(); });
+  $('zonder-dubbel').addEventListener('change', function () { S.alleSoort = this.checked ? 'pak' : 'dek'; bewaar(); toonAlle(); });
   $('lijst').addEventListener('click', function (e) { var td = e.target.closest('td'); if (td) tikGetal(+td.getAttribute('data-n')); });
   $('zoekballen').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) tikGetal(+b.getAttribute('data-n')); });
   $('zoeker').addEventListener('toggle', function () { if (this.open) toonZoekballen(); });

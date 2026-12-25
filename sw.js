@@ -1,5 +1,5 @@
 // Bewaart de hele app op de iPad, zodat hij ook zonder internet werkt. VERSIE wordt gezet door tools/controleer.mjs.
-const VERSIE = 'b4a58f40c6dc';
+const VERSIE = '14d659d4d1e3';
 const NAAM = 'getallenrijen-' + VERSIE;
 const BESTANDEN = ['./', 'index.html', 'stijl.css', 'kern.js', 'gegevens.js', 'app.js', 'manifest.webmanifest', 'icons/icoon-180.png', 'icons/icoon-192.png', 'icons/icoon-512.png'];
 self.addEventListener('install', e => e.waitUntil(
