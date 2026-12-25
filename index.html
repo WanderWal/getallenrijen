@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Getallenrijen</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Lijsten met getallenrijen, rekenen en reeksen, met uitleg.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Getallenrijen">
+<meta name="theme-color" content="#F5C518">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icoon-180.png">
+<link rel="icon" href="icons/icoon-192.png">
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol viewBox="0 0 24 24" id="i-ja"><path d="M4 12.5l5.5 5.5L20 6.5"/></symbol>
+    <symbol viewBox="0 0 24 24" id="i-nee"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+    <symbol viewBox="0 0 24 24" id="i-vraag"><path d="M8 9a4 4 0 1 1 5.5 3.7c-1 .5-1.5 1.2-1.5 2.3M12 19v.5"/></symbol>
+    <symbol viewBox="0 0 24 24" id="i-min"><path d="M5 12h14"/></symbol>
+    <symbol viewBox="0 0 24 24" id="i-plus"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol viewBox="0 0 24 24" id="i-rijen"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol viewBox="0 0 24 24" id="i-boek"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></symbol>
+    <symbol viewBox="0 0 24 24" id="i-potlood"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></symbol>
+    <symbol viewBox="0 0 24 24" id="i-som"><path d="M5 3h14v18H5zM8 7h8M8 12h.5M12 12h.5M16 12h.5M8 16h.5M12 16h.5M16 16h.5"/></symbol>
+    <symbol viewBox="0 0 24 24" id="i-reeks"><path d="M4 19h4v-5h4V9h4V4h4"/></symbol>
+    <symbol viewBox="0 0 24 24" id="i-terug"><path d="M10 5l-7 7 7 7M3 12h18"/></symbol>
+    <symbol viewBox="0 0 24 24" id="i-draai"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></symbol>
+    <symbol viewBox="0 0 24 24" id="i-print"><path d="M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z"/></symbol>
+    <symbol viewBox="0 0 24 24" id="i-wis"><path d="M9 5h12v14H9l-6-7zM12 9l6 6M18 9l-6 6"/></symbol>
+  </defs>
+</svg>
+
+<header class="kop">
+  <div class="kop-regel">
+    <h1>Getallenrijen</h1>
+    <div class="letters" role="group" aria-label="Grootte van de letters">
+      <button type="button" id="kleiner" aria-label="Letters kleiner"><span class="a-klein" aria-hidden="true">A</span></button>
+      <button type="button" id="groter" aria-label="Letters groter"><span class="a-groot" aria-hidden="true">A</span></button>
+    </div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Onderdelen">
+  <button type="button" data-tab="rijen"><svg class="i" aria-hidden="true"><use href="#i-rijen"/></svg>Eén lijst</button>
+  <button type="button" data-tab="alle"><svg class="i" aria-hidden="true"><use href="#i-boek"/></svg>Alle lijsten</button>
+  <button type="button" data-tab="zelf"><svg class="i" aria-hidden="true"><use href="#i-potlood"/></svg>Zelf puzzelen</button>
+  <button type="button" data-tab="rekenen"><svg class="i" aria-hidden="true"><use href="#i-som"/></svg>Rekenen</button>
+  <button type="button" data-tab="reeksen"><svg class="i" aria-hidden="true"><use href="#i-reeks"/></svg>Reeksen</button>
+</nav>
+<noscript><p class="melding">Deze app werkt alleen als JavaScript aan staat.</p></noscript>
+
+<main>
+  <section id="rijen" aria-labelledby="h-rijen" hidden>
+    <button type="button" class="knop" id="terug-alle" hidden><svg class="i" aria-hidden="true"><use href="#i-terug"/></svg>Terug naar alle lijsten</button>
+    <h2 id="h-rijen">Hoeveel rijen zijn er nodig?</h2>
+    <div class="twee">
+      <div>
+        <div class="vlak">
+          <div id="stap-rijen"></div>
+          <fieldset class="keuze" id="soort-rijen"><legend>Wat zoek je?</legend></fieldset>
+        </div>
+        <div class="vlak antwoord" id="antwoord" aria-live="polite"></div>
+        <div class="vlak"><h3>Waarom dit aantal?</h3><ol class="stappen" id="uitleg"></ol><p id="slot"></p></div>
+        <div class="vlak" id="draaien" hidden></div>
+      </div>
+      <div class="vlak" id="lijstvlak">
+        <h3 id="lijstkop"></h3>
+        <p class="uitlegtekst" id="lijsttekst"></p>
+        <div class="zoekbalk" id="zoekbalk" aria-live="polite"></div>
+        <details id="zoeker"><summary>Kies een getal uit alle getallen</summary><div class="ballen" id="zoekballen"></div></details>
+        <div class="tabelrol"><table class="lijst" id="lijst"></table></div>
+        <div class="knoppen" id="meer"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="alle" aria-labelledby="h-alle" hidden>
+    <h2 id="h-alle">Alle lijsten met uitleg</h2>
+    <div class="vlak">
+      <fieldset class="keuze smal" id="kolommen"><legend>Hoeveel kolommen heeft een rij?</legend></fieldset>
+      <fieldset class="keuze" id="soort-alle"><legend>Wat zoek je?</legend></fieldset>
+      <label class="vink"><input type="checkbox" id="alleen-perfect"> <span>Laat alleen zien wat precies uitkomt</span></label>
+    </div>
+    <div class="vlak" id="patroon"></div>
+    <p id="alle-telling" aria-live="polite"></p>
+    <ul class="overzicht" id="overzicht"></ul>
+    <p class="bron">De lijsten waarin elk paar voorkomt komen uit de La Jolla Coverings Repository van Daniel M. Gordon (<a href="https://zenodo.org/records/10779737">zenodo.org/records/10779737</a>, licentie CC BY 4.0, maart 2024). De lijsten zonder dubbel paar zijn voor deze app met de computer gezocht.</p>
+  </section>
+
+  <section id="zelf" aria-labelledby="h-zelf" hidden>
+    <h2 id="h-zelf">Zelf rijen maken</h2>
+    <div class="twee">
+      <div>
+        <div class="vlak"><div id="stap-zelf"></div><p id="doel"></p></div>
+        <div class="vlak">
+          <h3 id="h-kies">Tik getallen aan voor een rij</h3>
+          <div class="ballen" id="kies" role="group" aria-labelledby="h-kies"></div>
+          <p class="legenda"><span class="bal aan" aria-hidden="true"></span> gekozen <span class="bal samen" aria-hidden="true"></span> is al samen geweest met een gekozen getal</p>
+          <div class="knoppen"><button type="button" class="knop hoofd" id="rij-klaar">Rij klaar</button><button type="button" class="knop" id="rij-leeg">Keuze wissen</button></div>
+        </div>
+      </div>
+      <div class="vlak">
+        <h3>Jouw rijen</h3>
+        <p id="stand" role="status"></p>
+        <progress id="voortgang" max="1" value="0" aria-label="Paren die samen zijn geweest"></progress>
+        <p id="nog"></p>
+        <div class="tabelrol"><table class="lijst" id="eigen"></table></div>
+        <div class="knoppen"><button type="button" class="knop" id="opnieuw">Opnieuw beginnen</button><button type="button" class="knop" id="terugzetten" hidden>Zet mijn rijen terug</button><button type="button" class="knop" id="naar-lijst">Bekijk een goede lijst</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="rekenen" aria-labelledby="h-rekenen" hidden>
+    <h2 id="h-rekenen">Rekenen</h2>
+    <div class="twee">
+      <div class="vlak">
+        <output class="venster" id="som" aria-label="De som"></output>
+        <div class="toetsen" id="toetsen-som"></div>
+      </div>
+      <div class="vlak">
+        <div id="uitkomst" aria-live="polite"></div>
+        <h3>Probeer eens</h3><div class="knoppen" id="vb-som"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reeksen" aria-labelledby="h-reeksen" hidden>
+    <h2 id="h-reeksen">Welk patroon zit in de reeks?</h2>
+    <div class="twee">
+      <div class="vlak">
+        <output class="venster" id="reeks" aria-label="De reeks"></output>
+        <div class="toetsen" id="toetsen-reeks"></div>
+      </div>
+      <div class="vlak">
+        <div id="reeksuit" aria-live="polite"></div>
+        <h3>Probeer eens</h3><div class="knoppen" id="vb-reeks"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="druk" aria-hidden="true"></div>
+<script src="kern.js"></script>
+<script src="gegevens.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
