@@ -27,6 +27,18 @@ for (let X = K.X_MIN; X <= K.X_MAX; X++) for (let N = X + 1; N <= K.N_MAX; N++) 
   if (f) { fouten++; console.error(`FAIL ${N},${X} ${soort}: ${f}`); }
   n++; rijen += r.length; bewezen += l.bewezen;
 }
+// Every turning circle must give a perfect list, and may not contradict the "impossible" table.
+let stukken = 0;
+for (let X = K.X_MIN; X <= K.X_MAX; X++) for (let N = X + 1; N <= K.N_MAX; N++) {
+  const alle = K.lijst(G, N, X, 'dek');
+  if (alle.perfect !== alle.gereedschap.length > 0) { fouten++; console.error(`FAIL ${N},${X}: perfect without circle`); }
+  for (const g of alle.gereedschap) {
+    const l = K.lijst(G, N, X, 'dek', K.soortGereedschap(g)), f = l.gekozen !== g ? 'wrong circle' : fout(l, l.rijen());
+    if (f || (G.nee[`${X},${g.c},${g.b}`] || []).includes(N)) { fouten++; console.error(`FAIL circle ${N},${X} ${g.c},${g.b}: ${f || 'listed as impossible'}`); }
+    if (g.c === 1 && K.afstanden(N, g).length !== Math.floor((N - g.b) / 2)) { fouten++; console.error(`FAIL distances ${N},${X}`); }
+    stukken++;
+  }
+}
 for (const soort of ['dek', 'pak']) { // a changed number must be noticed
   const l = K.lijst(G, 31, 6, soort), r = l.rijen(); r[0][5] = r[0][5] % 31 + 1;
   if (!fout(l, r)) { fouten++; console.error('FAIL checker misses a changed number'); }
@@ -34,5 +46,5 @@ for (const soort of ['dek', 'pak']) { // a changed number must be noticed
 const versie = crypto.createHash('sha256').update(['index.html', 'stijl.css', 'kern.js', 'gegevens.js', 'app.js', 'manifest.webmanifest'].map(f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8')).join('\0')).digest('hex').slice(0, 12);
 const swPad = new URL('../sw.js', import.meta.url), sw = fs.readFileSync(swPad, 'utf8'), nieuw = sw.replace(/VERSIE = '[^']*'/, `VERSIE = '${versie}'`);
 if (nieuw !== sw) { fs.writeFileSync(swPad, nieuw); console.log('sw.js version →', versie); }
-console.log(`${n} lists, ${rijen} rows, ${bewezen} proven best, ${fouten} errors`);
+console.log(`${n} lists, ${rijen} rows, ${bewezen} proven best, ${stukken} circles, ${fouten} errors`);
 process.exit(fouten ? 1 : 0);

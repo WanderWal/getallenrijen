@@ -31,24 +31,54 @@
     var rond = soort === 'dek' ? Math.ceil : Math.floor, deel = (N - 1) / (X - 1), keer = rond(deel), plekken = N * keer;
     return { deel: deel, keer: keer, plekken: plekken, deelRijen: plekken / X, rijen: rond(plekken / X) };
   }
-  function draaiRijen(N, X, starts) {
+  // Gereedschap g = { c: aantal cirkels, b: 1 als er een bal in het midden ligt, s: beginrijen }.
+  // Elke cirkel heeft m = (N - b) / c plekken: 1..m, m+1..2m, ... De bal in het midden is N.
+  function plekken(N, g) { return (N - g.b) / g.c; }
+  function draai(n, d, N, g) { var m = plekken(N, g); return n > m * g.c ? n : Math.floor((n - 1) / m) * m + ((n - 1) % m + d) % m + 1; }
+  function opVolgorde(r) { return r.slice().sort(function (a, b) { return a - b; }); }
+  // Na hoeveel plekken staat een beginrij weer op dezelfde getallen?
+  function stappen(rij, N, g) { var m = plekken(N, g), t = opVolgorde(rij).join(), d = 1; while (d < m && opVolgorde(rij.map(function (n) { return draai(n, d, N, g); })).join() !== t) d++; return d; }
+  function draaiRijen(N, g) {
     var uit = [];
-    starts.forEach(function (s) {
-      for (var d = 0; d < s.stappen; d++) uit.push(s.rij.map(function (n) { return (n - 1 + d) % N + 1; }).sort(function (a, b) { return a - b; }));
-    });
+    g.s.forEach(function (rij) { for (var d = 0, st = stappen(rij, N, g); d < st; d++) uit.push(opVolgorde(rij.map(function (n) { return draai(n, d, N, g); }))); });
+    return uit;
+  }
+  function soortGereedschap(g) { return g.c + ',' + g.b; }
+  function naamGereedschap(c, b) { return ['', 'één cirkel', 'twee cirkels', 'drie cirkels', 'vier cirkels', 'vijf cirkels'][c] + (b ? ' met een bal in het midden' : ''); }
+  // Afstanden op één cirkel: bij elke afstand het eerste paar uit de beginrijen dat die afstand heeft.
+  function afstanden(N, g) {
+    var m = plekken(N, g), uit = [];
+    g.s.forEach(function (rij, i) { for (var a = 0; a < rij.length; a++) for (var b = a + 1; b < rij.length; b++) if (rij[a] <= m && rij[b] <= m) { var d = Math.abs(rij[a] - rij[b]); d = Math.min(d, m - d); if (!uit[d]) uit[d] = { afstand: d, a: rij[a], b: rij[b], begin: i }; } });
+    return uit.filter(Boolean);
+  }
+  // Voor elk aantal waarbij de delingen uitkomen: lukt het met dit soort gereedschap? 'ja', 'nee' (bewezen) of 'open'.
+  function ookVoor(data, X, c, b) {
+    var uit = [], q = X * (X - 1), nee = data.nee[X + ',' + c + ',' + b] || [];
+    for (var N = X + 1; N <= N_MAX; N++) {
+      if (!pastDeSom(N, X)) continue;
+      var l = lijst(data, N, X, 'dek'), kan = l.gereedschap.some(function (g) { return g.c === c && g.b === b; }), m = (N - b) / c, r = { N: N, oordeel: 'nee', bestaat: l.perfect, anders: l.gereedschap[0] || null };
+      if (kan) r.oordeel = 'ja';
+      else if (!l.perfect && l.grens > N * (N - 1) / q) r.reden = 'lijst';
+      else if (!Number.isInteger(m)) r.reden = 'verdelen';
+      else if (nee.indexOf(N) >= 0) r.reden = 'nagerekend';
+      else if (c === 1 && (b ? (N - X) % q !== 0 && !((N - 1) % X === 0 && (N - 2 * X + 1) % q === 0) : N % q !== 1 && N % q !== X)) r.reden = 'afstanden';
+      else r.oordeel = 'open';
+      uit.push(r);
+    }
     return uit;
   }
   // Alles wat de app over een combinatie weet. soort: 'dek' = elk paar komt voor, 'pak' = geen paar dubbel.
-  function lijst(data, N, X, soort) {
-    var g = data[N + ',' + X], precies = N * (N - 1) / (X * (X - 1));
+  // gereed: 'cirkels,bal' kiest een van de gereedschappen; anders het eenvoudigste.
+  function lijst(data, N, X, soort, gereed) {
+    var g = data[N + ',' + X], stukken = g.start || [], g1 = stukken.filter(function (x) { return soortGereedschap(x) === gereed; })[0] || stukken[0] || null, precies = N * (N - 1) / (X * (X - 1));
     var aantalDek = g.start ? precies : g.dek.length / X, perfect = aantalDek === precies;
     var aantal = soort === 'dek' || perfect ? aantalDek : g.pak.length / X;
     return {
       N: N, X: X, soort: soort, perfect: perfect, aantal: aantal,
       grens: perfect ? precies : soort === 'dek' ? g.laag : g.hoog,
       bewezen: perfect || aantal === (soort === 'dek' ? g.laag : g.hoog),
-      starts: g.start || null,
-      rijen: function () { return g.start ? draaiRijen(N, X, g.start) : decodeer(perfect || soort === 'dek' ? g.dek : g.pak, X); }
+      gereedschap: stukken, gekozen: g1,
+      rijen: function () { return g1 ? draaiRijen(N, g1) : decodeer(perfect || soort === 'dek' ? g.dek : g.pak, X); }
     };
   }
   function pastDeSom(N, X) { return (N - 1) % (X - 1) === 0 && N * (N - 1) % (X * (X - 1)) === 0; }
@@ -297,5 +327,5 @@
     return { fout: 'De app vindt hier geen patroon in. Kijk hieronder naar de verschillen. Misschien zie jij het wel.', lagen: lagen };
   }
 
-  doel.Kern = { N_MAX: N_MAX, X_MIN: X_MIN, X_MAX: X_MAX, codeer: codeer, decodeer: decodeer, getal: getal, paren: paren, lijst: lijst, uitleg: uitleg, preciesOnbekend: preciesOnbekend, korteUitleg: korteUitleg, perfecteAantallen: perfecteAantallen, telParen: telParen, bereken: bereken, waarde: waarde, staart: staart, achterGetal: achterGetal, achterSom: achterSom, reeks: reeks };
+  doel.Kern = { N_MAX: N_MAX, X_MIN: X_MIN, X_MAX: X_MAX, codeer: codeer, decodeer: decodeer, getal: getal, paren: paren, lijst: lijst, uitleg: uitleg, preciesOnbekend: preciesOnbekend, korteUitleg: korteUitleg, perfecteAantallen: perfecteAantallen, telParen: telParen, plekken: plekken, draai: draai, stappen: stappen, soortGereedschap: soortGereedschap, naamGereedschap: naamGereedschap, afstanden: afstanden, ookVoor: ookVoor, bereken: bereken, waarde: waarde, staart: staart, achterGetal: achterGetal, achterSom: achterSom, reeks: reeks };
 })(typeof window === 'undefined' ? module.exports : window);

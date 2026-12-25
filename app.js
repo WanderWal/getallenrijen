@@ -83,10 +83,10 @@
   }
 
   // ---------- Eén lijst ----------
-  var nu, rijenNu, gekozen = [], zichtbaar = 40, alleenRaak = false, vanAlle = false, scrolAlle = 0, draai = { start: 0, stap: 0 };
+  var nu, rijenNu, gekozen = [], zichtbaar = 40, alleenRaak = false, vanAlle = false, scrolAlle = 0, gereed = '', draai = { start: 0, stap: 0 };
   var toonTellers;
   function toonRijen() {
-    nu = K.lijst(G, S.N, S.X, S.soort); rijenNu = nu.rijen(); gekozen = []; zichtbaar = 40; alleenRaak = false; draai = { start: 0, stap: 0 };
+    nu = K.lijst(G, S.N, S.X, S.soort, gereed); rijenNu = nu.rijen(); gekozen = []; zichtbaar = 40; alleenRaak = false; draai = { start: 0, stap: 0 };
     toonTellers(); $('terug-alle').hidden = !vanAlle;
     var totaal = K.paren(S.N), samen = rijenNu.length * K.paren(S.X), zin;
     if (nu.perfect) zin = 'Er zijn ' + K.getal(totaal) + ' paren. Ze staan allemaal precies 1 keer in de lijst.';
@@ -148,24 +148,28 @@
       el('div', { 'class': 'blad' + (breed > 24 ? ' weids' : '') }, rijenNu.map(function (r, i) { return el('p', { tekst: ('\u2007\u2007\u2007' + (i + 1)).slice(-4) + '.  ' + r.map(function (n) { return n < 10 ? '\u2007' + n : n; }).join('  ') }); }))]);
     window.print();
   }
-  // Startrij als vorm op een cirkel; elke draai geeft de volgende rij. De cirkel wordt één keer opgebouwd, draaien verplaatst alleen de vorm.
+  // Beginrij als vorm op een of meer cirkels; elke draai geeft de volgende rij. Het beeld wordt één keer opgebouwd, draaien verplaatst alleen de vorm.
+  function hoofdletter(t) { return t.slice(0, 3) === 'één' ? 'Eén' + t.slice(3) : t.charAt(0).toUpperCase() + t.slice(1); }
   function toonCirkel() {
-    var plek = $('draaien'); plek.hidden = !nu.starts; if (!nu.starts) return;
-    var st = nu.starts, s = st[draai.start], N = S.N, R = 200, f = Math.max(4, Math.min(15, 3.1 * R / N * .85)), kort = st[st.length - 1].stappen < N ? st[st.length - 1].stappen : 0;
-    function xy(n) { var h = (n - 1) / N * 2 * Math.PI - Math.PI / 2; return [230 + R * Math.cos(h), 230 + R * Math.sin(h)]; }
-    var c = svg('svg', { viewBox: '0 0 460 460', 'class': 'cirkel', role: 'img' }), vorm = svg('polygon', { 'class': 'vorm pak' }), regel = el('p', { 'class': 'som', 'aria-live': 'polite' }), ballen = [];
-    c.appendChild(svg('circle', { 'class': 'ring', cx: 230, cy: 230, r: R }));
+    var plek = $('draaien'), g = nu.gekozen; plek.hidden = $('ookvoor').hidden = !g; if (!g) return;
+    var N = S.N, m = K.plekken(N, g), M = 230, stap = g.c > 1 ? Math.min(42, 140 / (g.c - 1)) : 0, rij0 = g.s[draai.start], rond = K.stappen(rij0, N, g), alleRond = g.s.map(function (r) { return K.stappen(r, N, g); });
+    function straal(n) { return 200 - Math.floor((n - 1) / m) * stap; }
+    function xy(n) { if (n > m * g.c) return [M, M]; var h = (n - 1) % m / m * 2 * Math.PI - Math.PI / 2; return [M + straal(n) * Math.cos(h), M + straal(n) * Math.sin(h)]; }
+    function dik(n) { return n > m * g.c ? 15 : Math.max(3.5, Math.min(g.c > 1 ? 13 : 15, 3.1 * straal(n) / m * .85)); }
+    var c = svg('svg', { viewBox: '0 0 460 460', 'class': 'cirkel', role: 'img' }), vorm = svg('polygon', { 'class': 'vorm pak' }), regel = el('p', { 'class': 'som', 'aria-live': 'polite' }), ballen = [], ra = g.c > 1 ? 15 : 17;
+    for (var i = 0; i < g.c; i++) c.appendChild(svg('circle', { 'class': 'ring', cx: M, cy: M, r: 200 - i * stap }));
     c.appendChild(vorm);
-    for (var n = 1; n <= N; n++) { var p = xy(n); c.appendChild(svg('circle', { 'class': 'punt', cx: p[0], cy: p[1], r: f })); if (f >= 10) c.appendChild(svg('text', { x: p[0], y: p[1], 'font-size': f * 1.05 }, n)); }
-    s.rij.forEach(function () { var g = svg('g', { 'class': 'pak' }), t = svg('text', { 'class': 'aan', 'font-size': 17 }); [svg('circle', { r: 34, 'class': 'greep' }), svg('circle', { r: 17, 'class': 'punt aan' }), t].forEach(function (x) { g.appendChild(x); }); c.appendChild(g); ballen.push([g, t]); });
+    for (var n = 1; n <= N; n++) { var p = xy(n), f = dik(n); c.appendChild(svg('circle', { 'class': 'punt', cx: p[0], cy: p[1], r: f })); if (f >= 10) c.appendChild(svg('text', { x: p[0], y: p[1], 'font-size': f * 1.05 }, n)); }
+    rij0.forEach(function (n) { var vast = n > m * g.c, b = svg('g', { 'class': vast ? '' : 'pak' }), t = svg('text', { 'class': 'aan', 'font-size': ra }); (vast ? [] : [svg('circle', { r: 30, 'class': 'greep' })]).concat([svg('circle', { r: ra, 'class': 'punt aan' }), t]).forEach(function (x) { b.appendChild(x); }); c.appendChild(b); ballen.push([b, t]); });
     function stand() {
-      var rij = s.rij.map(function (n) { return (n - 1 + draai.stap) % N + 1; }), net = rij.slice().sort(function (a, b) { return a - b; });
-      vorm.setAttribute('points', net.map(function (n) { return xy(n).join(); }).join(' '));
-      rij.forEach(function (n, i) { ballen[i][0].setAttribute('transform', 'translate(' + xy(n).join() + ')'); ballen[i][1].textContent = n; });
-      c.setAttribute('aria-label', 'Cirkel met de getallen 1 tot en met ' + N + '. De rode vorm verbindt ' + en(net) + '.');
+      var rij = rij0.map(function (n) { return K.draai(n, draai.stap, N, g); }), net = rij.slice().sort(function (a, b) { return a - b; }), pt = rij.map(xy), mx = 0, my = 0;
+      pt.forEach(function (p) { mx += p[0] / pt.length; my += p[1] / pt.length; });
+      vorm.setAttribute('points', pt.slice().sort(function (a, b) { return Math.atan2(a[1] - my, a[0] - mx) - Math.atan2(b[1] - my, b[0] - mx); }).map(function (p) { return p.join(); }).join(' '));
+      rij.forEach(function (n, i) { ballen[i][0].setAttribute('transform', 'translate(' + pt[i].join() + ')'); ballen[i][1].textContent = n; });
+      c.setAttribute('aria-label', hoofdletter(K.naamGereedschap(g.c, g.b)) + '. De rode vorm verbindt ' + en(net) + '.');
       regel.textContent = (draai.stap ? draai.stap + (draai.stap === 1 ? ' plek gedraaid: ' : ' plekken gedraaid: ') : 'Beginrij: ') + net.join('  ');
     }
-    function zet(n) { draai.stap = (n % s.stappen + s.stappen) % s.stappen; stand(); }
+    function zet(n) { draai.stap = (n % rond + rond) % rond; stand(); }
     // Draaien met de vinger: pak een rode bal of de vorm. Daarbuiten blijft vegen gewoon de pagina scrollen.
     var pakt = null;
     function hoek(e) { var r = c.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2); }
@@ -174,34 +178,66 @@
     c.addEventListener('pointermove', function (e) {
       if (!pakt || e.pointerId !== pakt.id) return;
       var h = hoek(e), d = h - pakt.hoek; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
-      pakt.hoek = h; pakt.som += d; var n = pakt.van + Math.round(pakt.som / (2 * Math.PI) * N); if ((n - draai.stap) % s.stappen) zet(n);
+      pakt.hoek = h; pakt.som += d; var n = pakt.van + Math.round(pakt.som / (2 * Math.PI) * m); if ((n - draai.stap) % rond) zet(n);
     });
     ['pointerup', 'pointercancel'].forEach(function (w) { c.addEventListener(w, function (e) { if (pakt && e.pointerId === pakt.id) { pakt = null; c.classList.remove('bezig'); } }); });
-    var keuze = st.length > 1 ? [el('p', { tekst: 'Voor deze lijst heb je ' + st.length + ' verschillende beginrijen nodig. Kies er een:' }), el('div', { 'class': 'knoppen' }, st.map(function (x, i) { var b = knop('Begin ' + (i + 1), function () { draai = { start: i, stap: 0 }; toonCirkel(); plek.querySelectorAll('.knop')[i].focus({ preventScroll: true }); }, i === draai.start ? 'hoofd' : ''); b.setAttribute('aria-pressed', i === draai.start); return b; }))] : [];
-    vul(plek, [el('h3', { tekst: 'Zo maak je deze lijst zelf' }), el('ol', { 'class': 'doe' }, [
-      el('li', { tekst: 'Zet de getallen 1 tot en met ' + N + ' in een cirkel.' }),
-      el('li', { tekst: 'Neem de rij ' + en(s.rij) + '. Trek lijnen tussen die getallen. Dat is de rode vorm.' }),
-      el('li', { tekst: 'Draai de vorm 1 plek verder. De rode ballen geven nu de volgende rij aan.' }),
-      el('li', { tekst: 'Ga door tot de vorm weer op dezelfde plek staat.' })])].concat(keuze, [
+
+    var manieren = nu.gereedschap.length > 1 ? [el('p', { tekst: 'Deze lijst kun je op ' + nu.gereedschap.length + ' manieren maken. Kies een gereedschap:' }), el('div', { 'class': 'knoppen' }, nu.gereedschap.map(function (x, i) {
+      var b = knop(hoofdletter(K.naamGereedschap(x.c, x.b)), function () { gereed = K.soortGereedschap(x); toonRijen(); plek.querySelectorAll('.knoppen')[0].children[i].focus({ preventScroll: true }); }, x === g ? 'hoofd' : ''); b.setAttribute('aria-pressed', x === g); return b; }))] : [];
+    var beginnen = g.s.length > 1 ? [el('p', { tekst: 'Voor deze lijst heb je ' + g.s.length + ' beginrijen nodig. Kies er een:' }), el('div', { 'class': 'knoppen', 'data-begin': '' }, g.s.map(function (x, i) { var b = knop(String(i + 1), function () { draai = { start: i, stap: 0 }; toonCirkel(); plek.querySelector('[data-begin]').children[i].focus({ preventScroll: true }); }, i === draai.start ? 'hoofd' : ''); b.setAttribute('aria-label', 'Beginrij ' + (i + 1)); b.setAttribute('aria-pressed', i === draai.start); return b; }))] : [];
+    var leg = g.c === 1 ? 'Zet de getallen 1 tot en met ' + m + ' in een cirkel.' : 'Maak ' + K.naamGereedschap(g.c, 0) + ' in elkaar, met ' + m + ' getallen op elke cirkel. Op de buitenste staan 1 tot en met ' + m + ', op de volgende ' + (m + 1) + ' tot en met ' + 2 * m + (g.c > 2 ? ', enzovoort.' : '.');
+    var vroeg = alleRond.filter(function (x) { return x < m; }), soorten = Array.from(new Set(vroeg)), waarom;
+    if (g.c === 1) waarom = 'Tel langs de cirkel hoeveel stappen er tussen twee rode ballen zitten. Dat is hun afstand. Elke afstand komt maar 1 keer voor' + (g.s.length > 1 ? ', ook als je alle beginrijen vergelijkt' : '') + '. Bij het draaien blijft de afstand gelijk. Daarom komt een paar nooit terug.' + (g.b ? ' De bal in het midden komt bij het draaien elk ander getal precies 1 keer tegen.' : '');
+    else waarom = 'Let bij twee rode ballen op twee dingen: op welke cirkels ze staan, en hoeveel plekken ze uit elkaar staan. Die combinatie komt in alle beginrijen samen maar 1 keer voor. Bij het draaien verandert ze niet. Daarom komt een paar nooit terug.' + (g.b ? ' De bal in het midden komt bij het draaien elk ander getal precies 1 keer tegen.' : '');
+    if (vroeg.length) waarom += ' ' + (vroeg.length === 1 ? 'Eén beginrij is' : vroeg.length + ' beginrijen zijn') + ' eerder rond: daar staan ballen even ver uit elkaar. Daar stop je al na ' + en(soorten) + ' plekken.';
+    var meet = g.c === 1 ? [el('details', {}, [el('summary', { tekst: 'Controleer het zelf: alle afstanden' }), el('p', { tekst: 'Op een cirkel met ' + m + ' getallen bestaan de afstanden 1 tot en met ' + Math.floor(m / 2) + '. Ze komen allemaal voor:' }), el('ul', { 'class': 'afstanden' }, K.afstanden(N, g).map(function (a) { return el('li', {}, [el('b', { tekst: a.afstand }), ' ' + a.a + ' en ' + a.b + (g.s.length > 1 ? ' (beginrij ' + (a.begin + 1) + ')' : '')]); }))])] : [];
+    vul(plek, [el('h3', { tekst: 'Zo maak je deze lijst zelf' })].concat(manieren, [el('ol', { 'class': 'doe' }, [
+      el('li', { tekst: leg + (g.b ? ' Leg ' + N + ' in het midden.' : '') }),
+      el('li', { tekst: 'Neem de rij ' + en(rij0) + '. Trek lijnen tussen die getallen. Dat is de rode vorm.' }),
+      el('li', { tekst: 'Draai de vorm 1 plek verder. De rode ballen geven nu de volgende rij aan.' + (g.c > 1 ? ' Op elke cirkel schuiven de ballen tegelijk 1 plek op.' : '') + (g.b ? ' De bal in het midden blijft liggen.' : '') }),
+      el('li', { tekst: 'Ga door tot de vorm weer op dezelfde getallen staat.' + (g.s.length > 1 ? ' Doe dat met elke beginrij.' : '') })])], beginnen, [
       el('p', { 'class': 'uitlegtekst', tekst: 'Pak een rode bal met je vinger en draai. Of gebruik de knoppen.' }), c, regel,
       el('div', { 'class': 'knoppen' }, [knop('Draai 1 plek verder', function () { zet(draai.stap + 1); }, 'hoofd', 'draai'), knop('1 plek terug', function () { zet(draai.stap - 1); })]),
-      el('p', { tekst: st.length === 1 && !kort ? 'De vorm kan op ' + N + ' plekken staan. Dat zijn ' + N + ' rijen.' : 'Tel alle beginrijen samen: ' + st.map(function (x) { return x.stappen; }).join(' + ') + ' = ' + K.getal(nu.aantal) + ' rijen.' }),
-      el('p', { tekst: 'Waarom komt geen paar dubbel voor? Tel langs de cirkel hoeveel stappen er tussen twee rode ballen zitten. Elk aantal stappen komt maar 1 keer voor' + (st.length > 1 ? ', ook als je alle beginrijen vergelijkt' : '') + '. Daardoor komt een paar nooit terug.' + (kort ? ' Alleen de laatste beginrij is anders: daar staan alle ballen even ver uit elkaar. Daarom ben je daar al na ' + kort + ' keer draaien klaar.' : '') })]));
-    stand();
+      el('p', { tekst: g.s.length === 1 ? 'De vorm kan op ' + rond + ' plekken staan. Dat zijn ' + rond + ' rijen.' : 'Tel alle beginrijen samen: ' + Array.from(new Set(alleRond)).map(function (x) { var k = alleRond.filter(function (y) { return y === x; }).length; return k > 1 ? k + ' × ' + x : x; }).join(' + ') + ' = ' + K.getal(nu.aantal) + ' rijen.' }),
+      el('h3', { tekst: 'Waarom komt geen paar dubbel voor?' }), el('p', { tekst: waarom })], meet));
+    stand(); toonOokVoor(g);
+  }
+  // Bij welke andere aantallen werkt hetzelfde gereedschap?
+  function toonOokVoor(g) {
+    var X = S.X, r = K.ookVoor(G, X, g.c, g.b), naam = K.naamGereedschap(g.c, g.b), soort = K.soortGereedschap(g), uit = [];
+    function kies(N, x, type, tekst) { var b = knop(tekst || String(N), function () { S.soort = 'dek'; S.N = N; S.X = x; gereed = type; bewaar(); toonRijen(); $('draaien').scrollIntoView({ block: 'start' }); }, N === S.N && x === X && type === soort ? 'hoofd' : ''); b.setAttribute('aria-label', 'Bekijk 1 tot en met ' + N + ', ' + x + ' per rij, met ' + K.naamGereedschap.apply(null, type.split(',').map(Number))); return b; }
+    function groep(kl, ic, kop, knoppen, tekst) { uit.push(el('div', { 'class': 'groep' }, [el('span', { 'class': 'status ' + kl }, [icoon(ic), ' ' + kop])].concat(knoppen))); if (tekst) uit.push(el('p', { tekst: tekst })); }
+    function getallen(w) { return r.filter(w).map(function (x) { return x.N; }); }
+    var ja = getallen(function (x) { return x.oordeel === 'ja'; }), anders = r.filter(function (x) { return x.oordeel !== 'ja' && x.bestaat; }), open = getallen(function (x) { return x.oordeel === 'open'; });
+    groep('goed', 'ja', ja.length === 1 ? (open.length ? 'Tot nu toe alleen bij dit aantal' : 'Alleen bij dit aantal') : 'Ja, bij deze aantallen', ja.map(function (N) { return kies(N, X, soort); }));
+    if (anders.length) groep('nee', 'nee', 'Deze maak je met ander gereedschap', anders.map(function (x) { return kies(x.N, X, K.soortGereedschap(x.anders), x.N + ': ' + K.naamGereedschap(x.anders.c, x.anders.b)); }));
+    var redenen = [['verdelen', 'De getallen zijn niet gelijk over de cirkels te verdelen'], ['afstanden', 'Het aantal afstanden op de cirkel past niet bij rijen van ' + X], ['nagerekend', 'De som komt uit, maar met dit gereedschap lukt het toch niet. Dat is bewezen, of de computer heeft alle mogelijkheden geprobeerd'], ['lijst', 'Met geen enkel gereedschap: een lijst die precies past bestaat niet']];
+    var zin = redenen.map(function (w) { return [w[1], getallen(function (x) { return x.reden === w[0]; })]; }).filter(function (w) { return w[1].length; });
+    if (zin.length) uit.push(el('h3', { tekst: 'Waarom niet bij de andere?' }), el('dl', { 'class': 'feiten' }, [].concat.apply([], zin.map(function (w) { return [el('dt', { tekst: en(w[1]) }), el('dd', { tekst: w[0] + '.' })]; }))));
+    if (open.length) groep('open', 'vraag', 'Nog niet gevonden: ' + en(open), [], 'De computer vond hier niets met dit gereedschap, maar het is niet bewezen dat het niet kan.');
+    if (g.c === 1 && !g.b) uit.push(el('h3', { tekst: 'De regel' }), el('p', { tekst: 'In een rij van ' + X + ' zitten ' + K.paren(X) + ' paren, dus ' + K.paren(X) + ' afstanden. Op een cirkel met ' + (K.paren(X) * 2 + 1) + ' getallen bestaan ook ' + K.paren(X) + ' afstanden: genoeg voor 1 beginrij. Voor elke volgende beginrij heb je ' + 2 * K.paren(X) + ' getallen meer nodig. Zo kom je bij ' + en([1, 2, 3].map(function (k) { return k * 2 * K.paren(X) + 1; })) + ', enzovoort. Met een extra korte beginrij, waarin de ballen even ver uit elkaar staan, kom je bij ' + en([1, 2, 3].map(function (k) { return k * 2 * K.paren(X) + X; })) + ', enzovoort. Of het dan echt lukt, moet je proberen.' }));
+    var elders = []; for (var x = K.X_MIN; x <= K.X_MAX; x++) if (x !== X) { var j = K.ookVoor(G, x, g.c, g.b).filter(function (y) { return y.oordeel === 'ja'; }); if (j.length) elders.push(el('div', { 'class': 'groep' }, [el('span', { 'class': 'status' }, [x + ' getallen in een rij'])].concat(j.map(function (y) { return kies(y.N, x, soort); })))); }
+    if (elders.length) uit.push(el('details', {}, [el('summary', { tekst: 'Hetzelfde gereedschap, met kortere of langere rijen' })].concat(elders)));
+    vul($('ookvoor'), [el('h3', { tekst: 'Werkt dit ook bij andere aantallen?' }), el('p', { tekst: 'Je gereedschap is nu: ' + naam + '. Hieronder staan alle aantallen tot en met ' + K.N_MAX + ' waarbij de delingen uitkomen, met ' + X + ' getallen in een rij.' })].concat(uit));
   }
 
   // ---------- Alle lijsten ----------
   var toonKolommen;
-  function openLijst(N, X, soort) { scrolAlle = window.pageYOffset; vanAlle = S.tab === 'alle'; S.N = N; S.X = X; S.soort = soort; toonTab('rijen'); }
+  function openLijst(N, X, soort, type) { gereed = type || ''; scrolAlle = window.pageYOffset; vanAlle = S.tab === 'alle'; S.N = N; S.X = X; S.soort = soort; toonTab('rijen'); }
   function toonAlle() {
     toonKolommen(); $('alleen-perfect').checked = S.perfect; $('zonder-dubbel').checked = S.alleSoort === 'pak';
     var X = S.alleX, p = K.perfecteAantallen(G, X), alle = [];
+    // De passende lijsten, gegroepeerd op het eenvoudigste gereedschap.
+    function perStuk() {
+      var per = new Map(); p.ja.forEach(function (N) { var g = K.lijst(G, N, X, 'dek').gereedschap[0], k = K.soortGereedschap(g); if (!per.has(k)) per.set(k, []); per.get(k).push(N); });
+      return Array.from(per.keys()).sort().map(function (k) { return el('div', { 'class': 'groep' }, [el('span', {}, [hoofdletter(K.naamGereedschap.apply(null, k.split(',').map(Number)))])].concat(per.get(k).map(function (N) { var b = knop(String(N), function () { openLijst(N, X, 'dek', k); }); b.setAttribute('aria-label', 'Bekijk 1 tot en met ' + N); return b; }))); });
+    }
     function groep(soort, ic, tekst, r) { return r.length ? [el('div', { 'class': 'groep' }, [el('span', { 'class': 'status ' + soort }, [icoon(ic), ' ' + tekst])].concat(r.map(function (N) { var b = knop(String(N), function () { openLijst(N, X, S.alleSoort); }); b.setAttribute('aria-label', 'Bekijk 1 tot en met ' + N); return b; })))] : []; }
     vul($('patroon'), [el('h3', { tekst: 'Wanneer past het precies, met ' + X + ' getallen in een rij?' }),
       el('p', { tekst: 'Twee delingen moeten zonder rest uitkomen. Neem als voorbeeld de getallen 1 tot en met ' + p.ja[0] + ':' }), el('ol', { 'class': 'doe' }, [
         el('li', { tekst: 'Getal 1 heeft ' + (p.ja[0] - 1) + ' andere getallen, en ontmoet er ' + (X - 1) + ' in elke rij: ' + (p.ja[0] - 1) + ' ÷ ' + (X - 1) + ' = ' + (p.ja[0] - 1) / (X - 1) + '.' }),
         el('li', { tekst: 'Er zijn ' + K.getal(K.paren(p.ja[0])) + ' paren, en in één rij zitten er ' + K.paren(X) + ': ' + K.getal(K.paren(p.ja[0])) + ' ÷ ' + K.paren(X) + ' = ' + K.getal(K.paren(p.ja[0]) / K.paren(X)) + '.' })]), el('p', { tekst: 'Komen allebei de delingen uit? Dan is er een kans dat het precies past. Zeker is het nog niet:' })].concat(
-      groep('goed', 'ja', 'Past precies', p.ja), groep('nee', 'nee', 'De delingen komen uit, maar het is bewezen dat het toch niet kan', p.nee), groep('open', 'vraag', 'De delingen komen uit, maar het is nog niet bekend of het kan (maart 2024)', p.onbekend)));
+      [el('p', { 'class': 'status goed' }, [icoon('ja'), ' Past precies. Dit gereedschap heb je nodig:'])], perStuk(), groep('nee', 'nee', 'De delingen komen uit, maar het is bewezen dat het toch niet kan', p.nee), groep('open', 'vraag', 'De delingen komen uit, maar het is nog niet bekend of het kan (maart 2024)', p.onbekend)));
     for (var N = X + 1; N <= K.N_MAX; N++) { var l = K.lijst(G, N, X, S.alleSoort); if (!S.perfect || l.perfect) alle.push(l); }
     $('alle-telling').textContent = alle.length + (alle.length === 1 ? ' lijst' : ' lijsten') + ' met ' + X + ' getallen in een rij. Tik op een lijst om alle rijen en de uitleg te zien.';
     vul($('overzicht'), alle.map(function (l) {
@@ -293,7 +329,7 @@
   laad(); letters(0);
   toonTellers = tellers($('stap-rijen'), 'N', 'X', toonRijen); toonTellersZelf = tellers($('stap-zelf'), 'zN', 'zX', function () { keuze = []; toonZelf(); });
   var kol = []; for (var x = K.X_MIN; x <= K.X_MAX; x++) kol.push([x, x]); toonKolommen = keuzes($('kolommen'), 'kolommen', kol, 'alleX', toonAlle);
-  document.querySelectorAll('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { vanAlle = false; S.soort = 'dek'; toonTab(b.getAttribute('data-tab')); }); });
+  document.querySelectorAll('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { vanAlle = false; gereed = ''; S.soort = 'dek'; toonTab(b.getAttribute('data-tab')); }); });
   function blader(d) { var n = S.N + d; if (n > S.X && n <= K.N_MAX) { S.N = n; bewaar(); toonRijen(); } }
   houdVast($('n-min'), function () { blader(-1); }); houdVast($('n-plus'), function () { blader(1); });
   (function (v) { // vegen over het gele vak: naar links is verder, naar rechts is terug

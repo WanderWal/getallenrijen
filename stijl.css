@@ -107,7 +107,7 @@ summary { min-height: var(--tik); padding: .6rem 0; font-weight: 600; cursor: po
 @media (max-width: 60em) { .tabs button { flex-direction: column; font-size: .95rem; line-height: 1.15; min-height: 4rem; } .tabs .i { margin: 0 0 .2rem; } }
 @media (max-width: 40em) { .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } .kaart { grid-template-columns: 1fr auto; } .kaart .u { grid-column: 1 / -1; } .stap { grid-template-columns: 1fr; } }
 .groep { display: flex; flex-wrap: wrap; align-items: center; margin-top: .7rem; }
-.groep .status { flex: 1 0 100%; }
+.groep > span { flex: 1 0 100%; }
 .groep .knop { margin: .3rem .5rem 0 0; min-width: var(--tik); font-variant-numeric: tabular-nums; }
 
 .cirkel { display: block; width: 100%; max-width: 30rem; margin: .8rem auto; }
@@ -161,3 +161,8 @@ progress::-moz-progress-bar { background: var(--goed); }
 .cirkel .greep { fill: transparent; } .cirkel .pak { cursor: grab; touch-action: none; } .cirkel.bezig .pak { cursor: grabbing; }
 .vakjes { background: var(--papier); border-radius: var(--straal); padding: .6rem; margin-bottom: 1rem; }
 .bal.leeg { border-style: dashed; border-color: var(--rand); background: transparent; }
+.afstanden { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .3rem .8rem; margin-top: .5rem; font-variant-numeric: tabular-nums; }
+.afstanden b { display: inline-block; min-width: 1.8em; color: var(--rood); }
+#draaien h3, #ookvoor h3 { margin-top: 1.2rem; } #draaien h3:first-child, #ookvoor h3:first-child { margin-top: 0; }
+#draaien, #ookvoor { scroll-margin-top: 6rem; }
+.knoppen + p, .knoppen + h3 { margin-top: 1rem; }
