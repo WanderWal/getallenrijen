@@ -87,9 +87,8 @@ summary { min-height: var(--tik); padding: .6rem 0; font-weight: 600; cursor: po
 .bal { width: var(--tik); height: var(--tik); padding: 0; border: 2px solid var(--inkt); border-radius: 50%; background: var(--vlak); font-weight: 700; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
 .bal.samen { border-style: dashed; border-color: var(--rand); color: var(--inkt-zacht); background: var(--druk); }
 .bal.aan { background: var(--rood); border-color: var(--rood); color: var(--op-rood); }
-.legenda { color: var(--inkt-zacht); margin-top: .8rem; }
+.legenda { color: var(--inkt-zacht); margin-top: .8rem; line-height: 1.9; }
 .legenda .bal { display: inline-block; width: 1.2rem; height: 1.2rem; vertical-align: -.2rem; }
-.legenda .samen { margin-left: .8rem; }
 .tabelrol { overflow-x: auto; margin-top: .6rem; }
 .lijst { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 .lijst th { font-weight: 500; font-size: .95rem; color: var(--inkt-zacht); text-align: left; padding: .3rem .4rem; white-space: nowrap; }
@@ -149,3 +148,16 @@ progress::-moz-progress-bar { background: var(--goed); }
   #druk .blad p { margin: 0; break-inside: avoid; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--lijn); white-space: pre; }
 }
 .toetsen .heel { grid-column: 1 / -1; font-size: 1.3rem; }
+
+.schuif { -webkit-appearance: none; appearance: none; grid-column: 1 / -1; width: 100%; height: 3.2rem; margin: 0; background: transparent; cursor: pointer; touch-action: pan-y; }
+.schuif::-webkit-slider-runnable-track { height: .7rem; border-radius: .35rem; background: var(--druk); border: 2px solid var(--rand); }
+.schuif::-webkit-slider-thumb { -webkit-appearance: none; width: 2.6rem; height: 2.6rem; margin-top: calc(-.95rem - 2px); border: 2px solid var(--inkt); border-radius: 50%; background: var(--rood); }
+.schuif::-moz-range-track { height: .7rem; border-radius: .35rem; background: var(--druk); border: 2px solid var(--rand); }
+.schuif::-moz-range-thumb { width: 2.6rem; height: 2.6rem; border: 2px solid var(--inkt); border-radius: 50%; background: var(--rood); }
+#veegvlak { touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.blader { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: 1rem 0 .6rem; }
+.doe { padding-left: 1.4rem; margin: .5rem 0; } .doe li { margin-bottom: .3rem; }
+#paaruitleg { padding: .2rem 1rem; } #paaruitleg p { padding-bottom: .8rem; }
+.cirkel .greep { fill: transparent; } .cirkel .pak { cursor: grab; touch-action: none; } .cirkel.bezig .pak { cursor: grabbing; }
+.vakjes { background: var(--papier); border-radius: var(--straal); padding: .6rem; margin-bottom: 1rem; }
+.bal.leeg { border-style: dashed; border-color: var(--rand); background: transparent; }

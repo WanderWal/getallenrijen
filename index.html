@@ -43,33 +43,38 @@
   </div>
 </header>
 <nav class="tabs" aria-label="Onderdelen">
-  <button type="button" data-tab="rijen"><svg class="i" aria-hidden="true"><use href="#i-rijen"/></svg>Eén lijst</button>
+  <button type="button" data-tab="rijen"><svg class="i" aria-hidden="true"><use href="#i-rijen"/></svg>Lijst maken</button>
   <button type="button" data-tab="alle"><svg class="i" aria-hidden="true"><use href="#i-boek"/></svg>Alle lijsten</button>
   <button type="button" data-tab="zelf"><svg class="i" aria-hidden="true"><use href="#i-potlood"/></svg>Zelf puzzelen</button>
   <button type="button" data-tab="rekenen"><svg class="i" aria-hidden="true"><use href="#i-som"/></svg>Rekenen</button>
-  <button type="button" data-tab="reeksen"><svg class="i" aria-hidden="true"><use href="#i-reeks"/></svg>Reeksen</button>
+  <button type="button" data-tab="reeksen"><svg class="i" aria-hidden="true"><use href="#i-reeks"/></svg>Wat komt hierna?</button>
 </nav>
 <noscript><p class="melding">Deze app werkt alleen als JavaScript aan staat.</p></noscript>
 
 <main>
   <section id="rijen" aria-labelledby="h-rijen" hidden>
     <button type="button" class="knop" id="terug-alle" hidden><svg class="i" aria-hidden="true"><use href="#i-terug"/></svg>Terug naar alle lijsten</button>
-    <h2 id="h-rijen">Hoeveel rijen zijn er nodig?</h2>
+    <h2 id="h-rijen">Hoeveel rijen heb je nodig?</h2>
+    <details class="vlak" id="paaruitleg"><summary>Wat is een paar?</summary><p>Twee getallen die samen in één rij staan, noemen we een paar. In de rij 1, 2, 3 zitten drie paren: 1 met 2, 1 met 3 en 2 met 3.</p></details>
     <div class="twee">
       <div>
         <div class="vlak">
           <div id="stap-rijen"></div>
           <p id="vraag"></p>
         </div>
-        <div class="vlak antwoord" id="antwoord" aria-live="polite"></div>
-        <div class="vlak"><h3>Waarom dit aantal?</h3><ol class="stappen" id="uitleg"></ol><p id="slot"></p></div>
+        <div class="vlak antwoord" id="veegvlak">
+          <div id="antwoord" aria-live="polite"></div>
+          <div class="blader"><button type="button" class="knop" id="n-min"></button><button type="button" class="knop" id="n-plus"></button></div>
+          <p class="uitlegtekst">Je kunt ook met je vinger over dit gele vak vegen, naar links of naar rechts.</p>
+        </div>
+        <div class="vlak"><h3>Waarom zoveel rijen?</h3><ol class="stappen" id="uitleg"></ol><p id="slot"></p></div>
         <div class="vlak" id="draaien" hidden></div>
       </div>
       <div class="vlak" id="lijstvlak">
         <h3 id="lijstkop"></h3>
         <p class="uitlegtekst" id="lijsttekst"></p>
         <div class="zoekbalk" id="zoekbalk" aria-live="polite"></div>
-        <details id="zoeker"><summary>Kies een getal uit alle getallen</summary><div class="ballen" id="zoekballen"></div></details>
+        <details id="zoeker"><summary>Zoek een getal</summary><div class="ballen" id="zoekballen"></div></details>
         <div class="tabelrol"><table class="lijst" id="lijst"></table></div>
         <div class="knoppen" id="meer"></div>
       </div>
@@ -79,15 +84,15 @@
   <section id="alle" aria-labelledby="h-alle" hidden>
     <h2 id="h-alle">Alle lijsten met uitleg</h2>
     <div class="vlak">
-      <fieldset class="keuze smal" id="kolommen"><legend>Hoeveel kolommen heeft een rij?</legend></fieldset>
-      <p>Elk paar getallen staat samen in een rij, met zo weinig mogelijk rijen.</p>
-      <label class="vink"><input type="checkbox" id="alleen-perfect"> <span>Laat alleen zien wat precies uitkomt</span></label>
-      <label class="vink"><input type="checkbox" id="zonder-dubbel"> <span>Extra: toon lijsten waarin geen paar dubbel staat (dan ontbreken er soms paren)</span></label>
+      <fieldset class="keuze smal" id="kolommen"><legend>Hoeveel getallen staan er in een rij?</legend></fieldset>
+      <p>In elke lijst staan alle paren, met zo weinig mogelijk rijen. Een paar is twee getallen die samen in één rij staan.</p>
+      <label class="vink"><input type="checkbox" id="alleen-perfect"> <span>Laat alleen lijsten zien die precies passen (elk paar 1 keer)</span></label>
+      <label class="vink"><input type="checkbox" id="zonder-dubbel"> <span>Laat de extra lijsten zien: geen enkel paar dubbel, maar er kunnen paren ontbreken</span></label>
     </div>
     <div class="vlak" id="patroon"></div>
     <p id="alle-telling" aria-live="polite"></p>
     <ul class="overzicht" id="overzicht"></ul>
-    <p class="bron">De lijsten waarin elk paar voorkomt komen uit de La Jolla Coverings Repository van Daniel M. Gordon (<a href="https://zenodo.org/records/10779737">zenodo.org/records/10779737</a>, licentie CC BY 4.0, maart 2024). De lijsten zonder dubbel paar zijn voor deze app met de computer gezocht.</p>
+    <p class="bron">De lijsten waarin elk paar staat, komen uit de La Jolla Coverings Repository van Daniel M. Gordon (<a href="https://zenodo.org/records/10779737">zenodo.org/records/10779737</a>, licentie CC BY 4.0, maart 2024). De lijsten zonder dubbel paar zijn voor deze app met de computer gezocht.</p>
   </section>
 
   <section id="zelf" aria-labelledby="h-zelf" hidden>
@@ -96,19 +101,20 @@
       <div>
         <div class="vlak"><div id="stap-zelf"></div><p id="doel"></p></div>
         <div class="vlak">
-          <h3 id="h-kies">Tik getallen aan voor een rij</h3>
+          <h3 id="h-kies"></h3>
+          <div class="ballen vakjes" id="vakjes" role="group" aria-label="Je nieuwe rij"></div>
           <div class="ballen" id="kies" role="group" aria-labelledby="h-kies"></div>
-          <p class="legenda"><span class="bal aan" aria-hidden="true"></span> gekozen <span class="bal samen" aria-hidden="true"></span> is al samen geweest met een gekozen getal</p>
-          <div class="knoppen"><button type="button" class="knop hoofd" id="rij-klaar">Rij klaar</button><button type="button" class="knop" id="rij-leeg">Keuze wissen</button></div>
+          <p class="legenda"><span class="bal aan" aria-hidden="true"></span> gekozen<br><span class="bal samen" aria-hidden="true"></span> staat al in een rij met een van je gekozen getallen</p>
+          <div class="knoppen"><button type="button" class="knop hoofd" id="rij-klaar">Zet deze rij in de lijst</button><button type="button" class="knop" id="rij-leeg">Kies opnieuw</button></div>
         </div>
       </div>
       <div class="vlak">
         <h3>Jouw rijen</h3>
         <p id="stand" role="status"></p>
-        <progress id="voortgang" max="1" value="0" aria-label="Paren die samen zijn geweest"></progress>
+        <progress id="voortgang" max="1" value="0" aria-label="Hoeveel paren al in je lijst staan"></progress>
         <p id="nog"></p>
         <div class="tabelrol"><table class="lijst" id="eigen"></table></div>
-        <div class="knoppen"><button type="button" class="knop" id="opnieuw">Opnieuw beginnen</button><button type="button" class="knop" id="terugzetten" hidden>Zet mijn rijen terug</button><button type="button" class="knop" id="naar-lijst">Bekijk een goede lijst</button></div>
+        <div class="knoppen"><button type="button" class="knop" id="opnieuw">Wis al mijn rijen</button><button type="button" class="knop" id="terugzetten" hidden>Zet mijn rijen terug</button><button type="button" class="knop" id="naar-lijst">Laat de oplossing zien</button></div>
       </div>
     </div>
   </section>
@@ -128,7 +134,7 @@
   </section>
 
   <section id="reeksen" aria-labelledby="h-reeksen" hidden>
-    <h2 id="h-reeksen">Welk patroon zit in de reeks?</h2>
+    <h2 id="h-reeksen">Welk getal komt hierna?</h2>
     <div class="twee">
       <div class="vlak">
         <output class="venster" id="reeks" aria-label="De reeks"></output>

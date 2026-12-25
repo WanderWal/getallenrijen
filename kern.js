@@ -61,35 +61,44 @@
     }
     return uit;
   }
+  // Tussen de beste lijst en de bewezen grens: '56, 57 of 58' of '330 tot en met 335'.
+  function tussen(van, tot) {
+    if (tot - van > 3) return getal(van) + ' tot en met ' + getal(tot);
+    var r = []; for (var i = van; i <= tot; i++) r.push(getal(i));
+    return r.length < 2 ? r[0] : r.slice(0, -1).join(', ') + ' of ' + r[r.length - 1];
+  }
+  // Is nog niet bekend of een lijst met elk paar precies 1 keer bestaat?
+  function preciesOnbekend(l) { return !l.perfect && pastDeSom(l.N, l.X) && l.grens === l.N * (l.N - 1) / (l.X * (l.X - 1)); }
   function uitleg(l) {
     var N = l.N, X = l.X, dek = l.soort === 'dek', s = somVoor(N, X, l.soort), st = [], heelKeer = Number.isInteger(s.deel), heelRij = Number.isInteger(s.deelRijen);
-    st.push({ tekst: 'Getal 1 kan samen staan met alle andere getallen. Dat zijn er ' + getal(N - 1) + '.', som: N + ' − 1 = ' + (N - 1) });
-    st.push({ tekst: 'In één rij staat getal 1 naast ' + (X - 1) + ' andere getallen. ' + (heelKeer ? 'Dat komt precies uit: getal 1 staat in ' + s.keer + ' rijen.' : dek ? 'Dat komt niet uit. In ' + (s.keer - 1) + ' rijen lukt het niet, dus getal 1 moet in ' + s.keer + ' rijen staan.' : 'Dat komt niet uit. Naar beneden afronden: getal 1 kan in hooguit ' + s.keer + ' rijen staan.'),
+    st.push({ tekst: (dek ? 'Getal 1 moet minstens 1 keer samen staan met elk ander getal.' : 'Getal 1 kan samen staan met elk ander getal, maar niet vaker dan 1 keer.') + ' Hoeveel andere getallen zijn er?', som: N + ' − 1 = ' + (N - 1) });
+    st.push({ tekst: 'In elke rij staan naast getal 1 nog ' + (X - 1) + ' andere getallen. ' + (heelKeer ? 'Getal 1 staat dus in ' + (l.perfect ? '' : dek ? 'minstens ' : 'hooguit ') + s.keer + (s.keer === 1 ? ' rij.' : ' rijen.')
+      : dek ? 'Met ' + (s.keer - 1) + (s.keer === 2 ? ' rij' : ' rijen') + ' ontmoet getal 1 maar ' + (s.keer - 1) * (X - 1) + ' getallen. Dat is te weinig, dus het moeten ' + s.keer + ' rijen zijn.'
+      : 'Voor ' + (s.keer + 1) + ' rijen zijn ' + (s.keer + 1) * (X - 1) + ' andere getallen nodig. Zoveel zijn er niet, dus getal 1 past in hooguit ' + s.keer + (s.keer === 1 ? ' rij.' : ' rijen.')),
       som: (N - 1) + ' ÷ ' + (X - 1) + ' = ' + kort(s.deel) + (heelKeer ? '' : ' → ' + s.keer) });
-    st.push({ tekst: 'Dat geldt voor alle ' + N + ' getallen. Zoveel plekken zijn er ' + (dek ? 'nodig' : 'hooguit te vullen') + ':', som: N + ' × ' + s.keer + ' = ' + getal(s.plekken) + ' plekken' });
-    st.push({ tekst: 'Elke rij heeft ' + X + ' plekken.' + (heelRij ? '' : dek ? ' Een halve rij bestaat niet, dus naar boven afronden.' : ' Een halve rij bestaat niet, dus naar beneden afronden.'),
-      som: getal(s.plekken) + ' ÷ ' + X + ' = ' + kort(s.deelRijen) + (heelRij ? ' rijen' : ' → ' + getal(s.rijen) + ' rijen') });
+    st.push({ tekst: 'Dit geldt voor alle ' + N + ' getallen, niet alleen voor getal 1. Samen hebben ze ' + (l.perfect ? '' : dek ? 'minstens ' : 'hooguit ') + 'zoveel plekken:', som: N + ' × ' + s.keer + ' = ' + getal(s.plekken) + ' plekken' });
+    st.push({ tekst: 'In één rij zijn ' + X + ' plekken.' + (heelRij ? ' Zoveel rijen zijn dat:' : ' Een halve rij bestaat niet, dus we ronden af naar ' + (dek ? 'boven.' : 'beneden.')),
+      som: getal(s.plekken) + ' ÷ ' + X + ' = ' + kort(s.deelRijen) + (heelRij ? (s.rijen === 1 ? ' rij' : ' rijen') : ' → ' + getal(s.rijen) + (s.rijen === 1 ? ' rij' : ' rijen')) });
     var slot;
-    if (l.perfect) slot = 'Alles komt precies uit. Elk paar staat precies 1 keer in de lijst, dus minder rijen kan niet en meer rijen zonder dubbel paar ook niet.';
+    if (l.perfect) slot = 'Het past precies. Elk paar staat precies 1 keer in de lijst. Met minder rijen kan het niet.';
     else if (dek) {
-      if (l.grens === s.rijen) slot = 'Minder dan ' + getal(s.rijen) + ' rijen kan dus nooit.';
-      else if (heelKeer && s.rijen * X - s.plekken === 1 && l.grens === s.rijen + 1) slot = 'Met ' + s.rijen + ' rijen blijft precies 1 plek over. Eén getal staat dan een keer extra en komt ' + (X - 1) + ' andere getallen dubbel tegen. Maar die andere getallen hebben geen ruimte voor een dubbele ontmoeting. Dat kan niet samen, dus er is minstens 1 rij extra nodig: ' + getal(l.grens) + '.';
-      else slot = 'De som geeft ' + getal(s.rijen) + ', maar de getallen zitten elkaar in de weg. Wiskundigen hebben bewezen dat het er minstens ' + getal(l.grens) + ' moeten zijn.';
-      slot += l.bewezen ? ' Deze lijst heeft er precies ' + getal(l.aantal) + '. Beter kan niet.' : ' De beste lijst die bekend is heeft ' + getal(l.aantal) + ' rijen. Of het met minder kan, is in deze gegevens (maart 2024) nog een open vraag.';
+      if (l.grens === s.rijen) slot = 'Er zijn dus minstens ' + getal(s.rijen) + ' rijen nodig.';
+      else if (heelKeer && s.rijen * X - s.plekken === 1 && l.grens === s.rijen + 1) slot = 'Maar met ' + s.rijen + ' rijen lukt het net niet. Er is dan 1 plek over, dus één getal staat een keer extra in de lijst. Dat getal komt ' + (X - 1) + ' andere getallen voor de tweede keer tegen. Maar die andere getallen hebben zelf geen plek over voor een tweede keer. Dat kan niet allebei waar zijn. Er zijn dus minstens ' + getal(l.grens) + ' rijen nodig.';
+      else slot = 'Volgens deze som zijn er minstens ' + getal(s.rijen) + ' rijen nodig. Maar de som kijkt niet of de getallen ook echt zo in rijen passen. Wiskundigen hebben bewezen dat er minstens ' + getal(l.grens) + ' rijen nodig zijn.';
+      slot += l.bewezen ? ' Deze lijst heeft er precies ' + getal(l.aantal) + '. Een kortere lijst bestaat dus niet.' : ' De kortste lijst die bekend is, heeft ' + getal(l.aantal) + ' rijen. Of het ook kan met ' + tussen(l.grens, l.aantal - 1) + ' rijen, was in maart 2024 nog niet bekend.';
     } else {
       var rest = s.plekken % X;
-      if (l.grens === s.rijen) slot = 'Meer dan ' + getal(s.rijen) + ' rijen zonder dubbel paar kan dus nooit.';
-      else if (heelKeer && rest && l.grens === s.rijen - 1) slot = 'Er ' + (rest === 1 ? 'blijft' : 'blijven') + ' dan ' + rest + (rest === 1 ? ' plek' : ' plekken') + ' over. Een getal dat een rij mist, mist meteen ' + (X - 1) + ' ontmoetingen. Die andere getallen missen er dan ook een, en moeten dus ook een rij missen. Dat zijn samen minstens ' + X + ' plekken, meer dan de ' + rest + ' die over ' + (rest === 1 ? 'is' : 'zijn') + '. Dus er moet 1 rij af: hooguit ' + getal(l.grens) + '.';
-      else slot = 'De som geeft ' + getal(s.rijen) + ', maar twee rijen mogen samen hooguit 1 getal delen. Met een strengere som is te bewijzen dat het er hooguit ' + getal(l.grens) + ' zijn.';
-      slot += l.bewezen ? ' Deze lijst heeft er precies ' + getal(l.aantal) + '. Beter kan niet.' : ' De computer vond een lijst met ' + getal(l.aantal) + ' rijen. Misschien bestaat er een langere lijst; dat is hier niet bewezen.';
+      if (l.grens === s.rijen) slot = s.rijen === 1 ? 'Er past dus maar 1 rij.' : 'Er passen dus hooguit ' + getal(s.rijen) + ' rijen.';
+      else if (heelKeer && rest && l.grens === s.rijen - 1) slot = 'Maar ' + s.rijen + ' rijen lukt net niet. Er ' + (rest === 1 ? 'blijft 1 getal' : 'blijven ' + rest + ' getallen') + ' over. Een getal dat overblijft, mist een rij en dus ' + (X - 1) + ' andere getallen. Die andere getallen missen hem dan ook, en blijven dus ook over. Zo blijven er altijd minstens ' + X + ' over, en niet ' + rest + '. ' + (l.grens === 1 ? 'Er past dus maar 1 rij.' : 'Er passen dus hooguit ' + getal(l.grens) + ' rijen.');
+      else slot = 'Volgens deze som passen er ' + getal(s.rijen) + ' rijen. Maar de som kijkt niet of de getallen ook echt zo in rijen passen. Er is bewezen dat er hooguit ' + getal(l.grens) + (l.grens === 1 ? ' rij past.' : ' rijen passen.');
+      slot += l.bewezen ? ' Deze lijst heeft er precies ' + getal(l.aantal) + '. Een langere lijst bestaat dus niet.' : ' De langste lijst die de computer vond, heeft ' + getal(l.aantal) + ' rijen. Misschien bestaat er een langere.';
     }
     return { stappen: st, slot: slot };
   }
   function korteUitleg(l) {
-    var s = somVoor(l.N, l.X, l.soort), a = (l.N - 1) + ' ÷ ' + (l.X - 1) + ' = ' + kort(s.deel), dek = l.soort === 'dek';
-    if (l.perfect) return a + '. Komt precies uit: elk paar 1 keer.';
-    var b = a + (Number.isInteger(s.deel) ? '' : ', dus ' + (dek ? 'minstens ' : 'hooguit ') + s.keer) + ' keer elk getal.';
-    if (l.grens !== s.rijen) b += ' De som geeft ' + getal(s.rijen) + ', maar ' + (dek ? 'minstens ' : 'hooguit ') + getal(l.grens) + ' is bewezen.';
+    var s = somVoor(l.N, l.X, l.soort), dek = l.soort === 'dek', r = ' ' + s.keer + (s.keer === 1 ? ' rij.' : ' rijen.');
+    var b = (l.N - 1) + ' ÷ ' + (l.X - 1) + ' = ' + kort(s.deel) + '. Elk getal staat ' + (l.perfect ? 'in' : dek ? 'in minstens' : 'in hooguit') + r;
+    if (!l.perfect && l.grens !== s.rijen) b += ' De som geeft ' + getal(s.rijen) + (s.rijen === 1 ? ' rij' : ' rijen') + ', maar bewezen is: ' + (dek ? 'minstens ' : 'hooguit ') + getal(l.grens) + '.';
     return b;
   }
   // Telt per paar hoe vaak het voorkomt.
@@ -186,7 +195,7 @@
     if (fac.length === 1 && fac[0][1] === 1) feit('Priemgetal', g(n) + ' is alleen deelbaar door 1 en zichzelf.');
     else {
       var som = 0, del = []; if (n <= 1e6) for (var q = 1; q <= n; q++) if (n % q === 0) del.push(q);
-      feit('Bouwstenen', g(n) + ' = ' + fac.map(function (x) { return g(x[0]) + (x[1] > 1 ? hoog(x[1]) : ''); }).join(' × ') + '. Dit zijn de priemgetallen waaruit het getal bestaat.');
+      feit('Bouwstenen', g(n) + ' = ' + fac.map(function (x) { return g(x[0]) + (x[1] > 1 ? hoog(x[1]) : ''); }).join(' × ') + '. ' + fac.filter(function (x) { return x[1] > 1; }).slice(0, 1).map(function (x) { return 'Hierin betekent ' + g(x[0]) + hoog(x[1]) + ': ' + x[1] + ' keer een ' + g(x[0]) + ' met elkaar vermenigvuldigen. '; }).join('') + 'Dit zijn priemgetallen: die kun je niet verder opdelen.');
       if (del.length && del.length <= 24) { feit('Deelbaar door', del.map(g).join(', ')); del.forEach(function (x) { if (x < n) som += x; }); if (som === n) feit('Volmaakt getal', 'Tel alle delers behalve ' + g(n) + ' zelf op en je krijgt weer ' + g(n) + '.'); }
     }
     var cs = String(n).split('').map(Number), cijfersom = cs.reduce(function (x, y) { return x + y; }, 0);
@@ -205,18 +214,18 @@
     var plus = s.split('+').map(Number);
     if (plus.length > 2 && plus.every(Number.isSafeInteger) && /^[\d+]+$/.test(s)) {
       var v = plus[1] - plus[0];
-      if (plus.every(function (x, i) { return !i || x - plus[i - 1] === v; })) feit('Eerste plus laatste', 'De stappen zijn even groot. Dan mag je zo rekenen: (' + g(plus[0]) + ' + ' + g(plus[plus.length - 1]) + ') × ' + plus.length + ' ÷ 2.');
+      if (plus.every(function (x, i) { return !i || x - plus[i - 1] === v; })) feit('Eerste plus laatste', 'Elk volgend getal is evenveel groter. Dan kan het sneller: tel het eerste en het laatste op, doe dat keer het aantal getallen en deel door 2. Dus (' + g(plus[0]) + ' + ' + g(plus[plus.length - 1]) + ') × ' + plus.length + ' ÷ 2.');
     }
     if ((m = /^(\d+)²$/.exec(s))) s = m[1] + '×' + m[1];
     if ((m = /^(\d+)×(\d+)$/.exec(s))) {
       var a = Number(m[1]), b = Number(m[2]), lo = Math.min(a, b), hi = Math.max(a, b), mid = (a + b) / 2, h = (hi - lo) / 2;
       if (!Number.isSafeInteger(a * b)) return f;
-      if (lo !== hi && Number.isInteger(mid) && h <= 20 && lo > 3) feit('Even ver van het midden', g(lo) + ' en ' + g(hi) + ' liggen allebei ' + h + ' van ' + g(mid) + ' af. Dus: ' + g(mid) + '² − ' + h + '² = ' + g(mid * mid) + ' − ' + g(h * h) + ' = ' + g(a * b) + '.');
+      if (lo !== hi && Number.isInteger(mid) && h <= 20 && lo > 3) feit('Even ver van het midden', g(lo) + ' en ' + g(hi) + ' liggen allebei ' + h + ' van ' + g(mid) + ' af. Dan mag je zo rekenen: ' + g(mid) + ' × ' + g(mid) + ' − ' + h + ' × ' + h + ' = ' + g(mid * mid) + ' − ' + g(h * h) + ' = ' + g(a * b) + '.');
       if (lo === hi && lo > 10 && lo % 10 === 5) { var t = (lo - 5) / 10; feit('Kwadraat dat op 5 eindigt', 'Neem ' + g(t) + ' × ' + g(t + 1) + ' = ' + g(t * (t + 1)) + ' en zet er 25 achter.'); }
       if (hi - lo === 1 && lo > 1) feit('Buurgetallen', g(lo) + ' × ' + g(hi) + ' is twee keer het aantal paren van ' + g(hi) + ' getallen.');
       [a, b].some(function (x, i) {
         var y = i ? a : b;
-        if (x === 11 && y > 10 && y < 100 && Math.floor(y / 10) + y % 10 < 10) feit('Keer 11', 'Zet de som van de cijfers ertussen: ' + Math.floor(y / 10) + ' (' + Math.floor(y / 10) + ' + ' + y % 10 + ') ' + y % 10 + '.');
+        if (x === 11 && y > 10 && y < 100 && Math.floor(y / 10) + y % 10 < 10) feit('Keer 11', 'Tel de twee cijfers op en zet de uitkomst ertussen: ' + Math.floor(y / 10) + ' (' + Math.floor(y / 10) + ' + ' + y % 10 + ') ' + y % 10 + '.');
         else if (x === 9 && y > 9) feit('Keer 9', 'Neem 10 keer en haal er 1 keer af: ' + g(10 * y) + ' − ' + g(y) + '.');
         else if (x === 5 && y > 9) feit('Keer 5', 'Neem 10 keer en deel door 2: ' + g(10 * y) + ' ÷ 2.');
         else if (x === 25 && y > 9 && y !== 25) feit('Keer 25', 'Neem 100 keer en deel door 4: ' + g(100 * y) + ' ÷ 4.');
@@ -226,7 +235,7 @@
     }
     if ((m = /^(\d+)÷(\d+)$/.exec(s))) {
       var p = Number(m[1]), q = Number(m[2]);
-      if (Number.isSafeInteger(p) && Number.isSafeInteger(q) && q && p > q && p % q) feit('Met rest', g(p) + ' ÷ ' + g(q) + ' = ' + g(Math.floor(p / q)) + ', rest ' + g(p % q) + '.');
+      if (Number.isSafeInteger(p) && Number.isSafeInteger(q) && q && p > q && p % q) feit('Met rest', g(q) + ' past ' + g(Math.floor(p / q)) + ' keer in ' + g(p) + '. Dan blijft er ' + g(p % q) + ' over.');
     }
     return f;
   }
@@ -253,7 +262,7 @@
     function plus(x) { return (x < 0 ? '− ' : '+ ') + g(Math.abs(x)); }
     if (alleGelijk(v)) return uit(v[0] ? 'Steeds dezelfde stap' : 'Steeds hetzelfde getal', v[0] ? 'Elke keer ' + plus(v[0]) + '.' : 'Er verandert niets.', verder(function (u) { return u[u.length - 1] + v[0]; }));
     if (q && alleGelijk(q)) return uit('Steeds keer hetzelfde', 'Elke keer × ' + g(Number(q[0].toPrecision(10))) + '.', verder(function (u) { return u[u.length - 1] * q[0]; }));
-    if (L < 4) return { fout: 'Met 3 getallen zijn nog te veel patronen mogelijk. Typ er nog een bij.', lagen: lagen };
+    if (L < 4) return { fout: 'Bij 3 getallen kan het nog alle kanten op. Typ er nog een getal bij.', lagen: lagen };
     for (var b = 0; b < BEKEND.length; b++) {
       var alle = BEKEND[b][2](), p = alle.indexOf(r[0]);
       if (p >= 0 && p + L + 3 <= alle.length && r.every(function (x, i) { return alle[p + i] === x; })) return uit(BEKEND[b][0], BEKEND[b][1], alle.slice(p + L, p + L + 3));
@@ -263,7 +272,7 @@
     if (laag <= 4 && lagen[laag].length > 1 && alleGelijk(lagen[laag])) {
       var eind = lagen.map(function (x) { return x[x.length - 1]; }), vol = [];
       for (var i = 0; i < 3; i++) { for (var j = laag - 1; j >= 0; j--) eind[j] += eind[j + 1]; vol.push(Number(eind[0].toPrecision(12))); }
-      return uit('Patroon in de verschillen', laag === 2 ? 'De stappen zelf veranderen steeds met ' + g(lagen[2][0]) + '. Kijk in het schema hieronder.' : 'Trek de getallen van elkaar af, en doe dat ' + laag + ' keer. Dan blijft steeds ' + g(lagen[laag][0]) + ' over.', vol);
+      return uit(laag === 2 ? 'De stap verandert elke keer evenveel' : 'Er zit een patroon in de verschillen', laag === 2 ? 'De eerste stap is ' + g(v[0]) + '. Daarna wordt de stap elke keer ' + g(Math.abs(lagen[2][0])) + (lagen[2][0] > 0 ? ' groter.' : ' kleiner.') : 'Kijk hieronder naar de verschillen. Neem van die verschillen weer het verschil, tot je steeds hetzelfde getal krijgt. Hier is dat ' + g(lagen[laag][0]) + '.', vol);
     }
     if (q) {
       var qv = verschillen(q);
@@ -271,7 +280,7 @@
     }
     if (v[0] !== 0) {
       var m = v[1] / v[0], k = r[1] - m * r[0];
-      if (r.every(function (x, i) { return !i || gelijk(x, m * r[i - 1] + k); })) return uit('Keer en erbij', 'Elke keer × ' + g(Number(m.toPrecision(10))) + ' en dan ' + plus(Number(k.toPrecision(10))) + '.', verder(function (u) { return m * u[u.length - 1] + k; }));
+      if (r.every(function (x, i) { return !i || gelijk(x, m * r[i - 1] + k); })) return uit('Eerst vermenigvuldigen, dan ' + (k < 0 ? 'aftrekken' : 'optellen'), 'Elke keer × ' + g(Number(m.toPrecision(10))) + ' en dan ' + plus(Number(k.toPrecision(10))) + '.', verder(function (u) { return m * u[u.length - 1] + k; }));
     }
     if (L >= 5) {
       for (var s = 0; s < 2; s++) {
@@ -283,10 +292,10 @@
     }
     if (L >= 6) {
       var A = r.filter(function (_, i) { return i % 2 === 0; }), B = r.filter(function (_, i) { return i % 2; }), ra = reeks(A), rb = reeks(B);
-      if (ra.volgende && rb.volgende) { var om = []; for (var z = 0; z < 3; z++) om.push((L + z) % 2 ? rb.volgende[Math.floor((L + z) / 2) - B.length] : ra.volgende[Math.floor((L + z + 1) / 2) - A.length]); return uit('Twee reeksen door elkaar', 'Neem steeds één getal over. Reeks 1: ' + A.map(g).join(', ') + '. ' + ra.tekst + ' Reeks 2: ' + B.map(g).join(', ') + '. ' + rb.tekst, om); }
+      if (ra.volgende && rb.volgende) { var om = []; for (var z = 0; z < 3; z++) om.push((L + z) % 2 ? rb.volgende[Math.floor((L + z) / 2) - B.length] : ra.volgende[Math.floor((L + z + 1) / 2) - A.length]); return uit('Twee reeksen door elkaar', 'Sla steeds één getal over, dan zie je twee reeksen. De eerste: ' + A.map(g).join(', ') + '. ' + ra.tekst + ' De tweede: ' + B.map(g).join(', ') + '. ' + rb.tekst, om); }
     }
-    return { fout: 'Ik herken hier geen patroon in. Kijk of het schema met verschillen je op een idee brengt.', lagen: lagen };
+    return { fout: 'De app vindt hier geen patroon in. Kijk hieronder naar de verschillen. Misschien zie jij het wel.', lagen: lagen };
   }
 
-  doel.Kern = { N_MAX: N_MAX, X_MIN: X_MIN, X_MAX: X_MAX, codeer: codeer, decodeer: decodeer, getal: getal, paren: paren, lijst: lijst, uitleg: uitleg, korteUitleg: korteUitleg, perfecteAantallen: perfecteAantallen, telParen: telParen, bereken: bereken, waarde: waarde, staart: staart, achterGetal: achterGetal, achterSom: achterSom, reeks: reeks };
+  doel.Kern = { N_MAX: N_MAX, X_MIN: X_MIN, X_MAX: X_MAX, codeer: codeer, decodeer: decodeer, getal: getal, paren: paren, lijst: lijst, uitleg: uitleg, preciesOnbekend: preciesOnbekend, korteUitleg: korteUitleg, perfecteAantallen: perfecteAantallen, telParen: telParen, bereken: bereken, waarde: waarde, staart: staart, achterGetal: achterGetal, achterSom: achterSom, reeks: reeks };
 })(typeof window === 'undefined' ? module.exports : window);
